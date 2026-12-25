@@ -3,11 +3,9 @@ import Konva from "konva";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 
 const doc = new Y.Doc();
-const provider = new HocuspocusProvider({
-  url: "ws://localhost:1234",
-  name: "board-1",
-  document: doc,
-});
+const boardId = new URLSearchParams(location.search).get('board') || 'board-1'
+const provider = new HocuspocusProvider({ url: 'ws://localhost:1234', name: boardId, document: doc })
+ 
 const awareness = provider.awareness!;
 const objects = doc.getMap<Y.Map<any>>("objects");
 
