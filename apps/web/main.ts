@@ -4,7 +4,17 @@ import { HocuspocusProvider } from "@hocuspocus/provider";
 
 const doc = new Y.Doc();
 const boardId = new URLSearchParams(location.search).get('board') || 'board-1'
-const provider = new HocuspocusProvider({ url: 'ws://localhost:1234', name: boardId, document: doc })
+const provider = new HocuspocusProvider({
+  url: "ws://localhost:1234",
+  name: boardId,
+  document: doc,
+  token: location.hash.slice(1),
+  onAuthenticated: ({ scope }) => {
+    if (scope !== "readonly") return;
+    document.getElementById("bar")!.style.display = "none";
+    layer.listening(false); // no selecting, dragging or editing
+  },
+});
  
 const awareness = provider.awareness!;
 const objects = doc.getMap<Y.Map<any>>("objects");

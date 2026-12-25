@@ -2,8 +2,19 @@ import { createServer } from 'node:http'
 import { Server } from '@hocuspocus/server'
 import * as Y from 'yjs'
 
-const server = new Server({ port: 1234 })
-server.listen()
+const server = new Server({
+  port: 1234,
+  async onAuthenticate({ token, documentName, connectionConfig }) {
+    const res = await fetch("http://127.0.0.1:8080/api/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Not logged in");
+    const me = (await res.json()) as { board_id: string; role: string };
+    if (me.board_id !== documentName) throw new Error("Wrong board");
+    connectionConfig.readOnly = me.role === "viewer" || me.role === "commenter";
+  },
+});
+server.listen();  
 
 // Keep each board open in memory (saving to the database comes in Step 6)
 const boards = new Map<string, any>()
